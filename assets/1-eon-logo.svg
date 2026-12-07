@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFBE50"/>
+      <stop offset="1" stop-color="#FF5C34"/>
+    </linearGradient>
+    <filter id="soften" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <g id="background">
+    <rect width="1024" height="1024" fill="#06070B"/>
+  </g>
+  <g id="mark">
+  <circle cx="512.0" cy="512.0" r="318.0" fill="none" stroke="url(#ring)" stroke-width="52.0" filter="url(#soften)" opacity="0.55"/>
+  <circle cx="512.0" cy="512.0" r="318.0" fill="none" stroke="url(#ring)" stroke-width="52.0"/>
+  <circle cx="762.53" cy="286.42" r="74.0" fill="#FFE2A8"/>
+  </g>
+</svg>
