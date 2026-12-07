@@ -27,7 +27,12 @@ Give it a topic, pick Hacker News or a Wikipedia page, press Start. It runs real
 
 ## Install
 
-One command, and it will be published here the day it is true. EON is installed from this repository onto the machine that runs it. No install line is posted before it has run from a clean machine.
+EON runs as the `eon` command on the machine that runs it, installed from this repository.
+
+- Node.js 24.16 or newer, or 26.1 or newer. Node 25 is not supported.
+- Nothing else to sign up for: state, memory and credentials stay on that machine.
+
+The exact one-line install is published here the day it has run from a clean machine. No command is posted before that, because an install line nobody has run is a guess.
 
 <!-- SLOT: verified one-line install goes here, from the pushed tree -->
 
