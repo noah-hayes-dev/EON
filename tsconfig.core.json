@@ -8,7 +8,7 @@
     "noUnusedParameters": true,
     "tsBuildInfoFile": ".artifacts/tsgo-cache/core.tsbuildinfo"
   },
-  "include": ["src/**/*", "packages/**/*"],
+  "include": ["src/**/*", "packages/**/*", ".artifacts/kysely/**/*.ts"],
   "exclude": [
     "packages/mermaid-renderer/**",
     "node_modules",
