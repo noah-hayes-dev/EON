@@ -112,6 +112,11 @@ async function generateKyselyTypes(schemaSource: string): Promise<string> {
   }
 }
 
+const INPUT_SCHEMA_NAMES: Record<string, string> = {
+  "openclaw-state": "eon-state",
+  "openclaw-agent": "eon-agent",
+};
+
 export async function ensureKyselyTypes(
   cwd = REPO_ROOT,
   verify = false,
@@ -121,7 +126,7 @@ export async function ensureKyselyTypes(
   const stampFile = path.join(outputDir, "inputs.sha256");
   const inputs = SCHEMAS.map((name) => ({
     name,
-    input: path.join(cwd, "src/state", `${name}-schema.sql`),
+    input: path.join(cwd, "src/state", `${INPUT_SCHEMA_NAMES[name] ?? name}-schema.sql`),
     output: path.join(outputDir, `${name}-db.generated.ts`),
   }));
   const available = inputs.filter((schema) => fs.existsSync(schema.input));
@@ -136,6 +141,13 @@ export async function ensureKyselyTypes(
   if (!verify && available.length === 0) {
     if (partial) {
       fs.rmSync(stampFile, { force: true });
+      return;
+    }
+    if (fs.existsSync(path.join(cwd, "src/state"))) {
+      throw new Error(
+        "generate-kysely-types: no schema inputs found. Looked for: " +
+          inputs.map((schema) => schema.input).join(", "),
+      );
     }
     return;
   }
