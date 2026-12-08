@@ -44,7 +44,7 @@ Needs you: Nothing.
 
 From there:
 
-- `python3 -m eon list` shows your goals.
+- `python3 -m eon goal list` shows your goals.
 - `python3 -m eon report GOAL_ID` prints the last report again.
 - `python3 -m eon status` and `python3 -m eon evidence list` show what it did and the raw responses it kept.
 - `python3 -m eon resume GOAL_ID` checks that the goal's folder still agrees with the ledger.
