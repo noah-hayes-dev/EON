@@ -19,6 +19,20 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Generate kysely types
         run: node scripts/generate-kysely-types.mts
+      - name: Resolution trace for the generated-db shims
+        run: |
+          set +e
+          node --max-old-space-size=6144 node_modules/typescript/bin/tsc -p tsconfig.core.json --noEmit --traceResolution > /tmp/trace.log 2>&1
+          echo "--- trace size"
+          wc -c /tmp/trace.log
+          echo "--- state shim"
+          grep -n "eon-state-db.generated" /tmp/trace.log | head -40
+          echo "--- agent shim"
+          grep -n "eon-agent-db.generated" /tmp/trace.log | head -20
+          echo "--- artifacts"
+          grep -n "artifacts/kysely" /tmp/trace.log | head -20
+          exit 0
+
       - name: Typecheck core program (no emit)
         run: |
           set +e
