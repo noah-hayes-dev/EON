@@ -1,1 +1,1 @@
-export type * from "../../.artifacts/kysely/openclaw-agent-db.generated.js";
+export type * from "../../.artifacts/kysely/openclaw-agent-db.generated.ts";
