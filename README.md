@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/eon-logo.svg" alt="EON: an amber ring with one bright node" width="110">
+  <img src="assets/eon-logo.svg" alt="EON: an amber ring with one bright node" width="128">
 </p>
 
 <h1 align="center">EON</h1>
@@ -20,13 +20,16 @@ You give EON a goal and a public source. It checks the source on a schedule, rem
 
 ## Install
 
-One line. Python 3.10 or newer, no packages, no keys, no account:
+Paste this block into a terminal. Python 3.10 or newer, no packages, no keys, no account:
 
 ```sh
-git clone --depth 1 https://github.com/noah-hayes-dev/eon-ledger && cd eon-ledger && python3 -m eon goal add "New AI agent posts on Hacker News" --hn "ai agents" --every hourly && python3 -m eon tick
+git clone --depth 1 https://github.com/noah-hayes-dev/eon-ledger
+cd eon-ledger
+python3 -m eon goal add "New AI agent posts on Hacker News" --hn "ai agents" --every hourly
+python3 -m eon tick
 ```
 
-That adds a goal and runs one check against Hacker News. Then run the same check again and it tells you what changed:
+That adds a goal and runs one check against Hacker News. Run the check again and it tells you what changed:
 
 ```sh
 python3 -m eon tick
@@ -39,13 +42,20 @@ Found:     Nothing new since the last check.
 Needs you: Nothing.
 ```
 
-From there: `python3 -m eon list`, `report GOAL_ID`, `status`, `evidence list`, `resume GOAL_ID`. Add `--json` before a command for machine-readable output. State lives in `~/.local/share/eon`, or `$EON_HOME`, or `--state DIR`.
+From there:
+
+- `python3 -m eon list` shows your goals.
+- `python3 -m eon report GOAL_ID` prints the last report again.
+- `python3 -m eon status` and `python3 -m eon evidence list` show what it did and the raw responses it kept.
+- `python3 -m eon resume GOAL_ID` checks that the goal's folder still agrees with the ledger.
+
+Add `--json` before a command for machine-readable output. State lives in `~/.local/share/eon`, or `$EON_HOME`, or `--state DIR`.
 
 Put `python3 -m eon tick` in cron or a timer when you want it to keep checking on its own.
 
 ## Where the code is
 
-- **[eon-ledger](https://github.com/noah-hayes-dev/eon-ledger)** is the part that runs today: the goal ledger, the tick pipeline, the audit log, the evidence store, and the browser demo. The install line points there because that is the code that exists.
+- **[eon-ledger](https://github.com/noah-hayes-dev/eon-ledger)** is the part that runs today: the goal ledger, the tick pipeline, the audit log, the evidence store, and the browser demo. The install block points there because that is the code that exists.
 - **This repository** is where the agent goes: EON as a fork of OpenClaw (MIT) with a patch series on top called eon-core. So far it holds the mark and this page. The tree lands here from the machine it runs on.
 
 ## What it does today
