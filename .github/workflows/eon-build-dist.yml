@@ -18,6 +18,8 @@ jobs:
           COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
       - name: Install
         run: pnpm install --frozen-lockfile
+      - name: Generate kysely types
+        run: node scripts/generate-kysely-types.mts
       - name: Build
         run: pnpm build
         env:

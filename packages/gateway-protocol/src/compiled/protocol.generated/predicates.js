@@ -1542,12 +1542,12 @@ var External = [
     /(^action$|^channelId$|^accountId$)/u,
     /(^minProtocol$|^maxProtocol$|^client$|^caps$|^includeSessionMessageBodies$|^commands$|^computerUse$|^workerRuns$|^permissions$|^pathEnv$|^role$|^scopes$|^modelCatalog$|^device$|^auth$|^locale$|^userAgent$)/u,
     /(^id$|^displayName$|^version$|^buildId$|^platform$|^deviceFamily$|^modelIdentifier$|^timeZone$|^mode$|^instanceId$)/u,
-    /(^bundleHash$|^openclawVersion$|^protocolFeatures$|^bundlePrewarm$)/u,
+    /(^bundleHash$|^eonVersion$|^protocolFeatures$|^bundlePrewarm$)/u,
     /(^agentId$|^sessionKey$)/u,
     /(^agentId$|^shortId$|^slugHint$)/u,
     /(^id$|^publicKey$|^signature$|^signedAt$|^nonce$)/u,
     /(^token$|^bootstrapToken$|^deviceToken$|^password$|^approvalRuntimeToken$|^agentRuntimeIdentityToken$)/u,
-    /(^bundleHash$|^openclawVersion$|^protocolFeatures$|^bundlePrewarm$)/u,
+    /(^bundleHash$|^eonVersion$|^protocolFeatures$|^bundlePrewarm$)/u,
     /(^type$|^id$|^method$|^params$)/u,
     /(^minProtocol$|^maxProtocol$|^client$|^role$|^admission$)/u,
     /(^id$|^version$|^platform$|^mode$)/u,
@@ -18174,13 +18174,13 @@ var External = [
     value !== null &&
     !Array.isArray(value) &&
     "bundleHash" in value &&
-    "openclawVersion" in value &&
+    "eonVersion" in value &&
     "protocolFeatures" in value &&
     Object.getOwnPropertyNames(value).every(
       (unique_1800, unique_1801) => External[919].test(unique_1800) || check_2(value[unique_1800]),
     ) &&
     check_185(value.bundleHash) &&
-    check_23(value.openclawVersion) &&
+    check_23(value.eonVersion) &&
     check_2721(value.protocolFeatures) &&
     (value.bundlePrewarm === void 0 ||
       !("bundlePrewarm" in value) ||
@@ -18253,13 +18253,13 @@ var External = [
     value !== null &&
     !Array.isArray(value) &&
     "bundleHash" in value &&
-    "openclawVersion" in value &&
+    "eonVersion" in value &&
     "protocolFeatures" in value &&
     Object.getOwnPropertyNames(value).every(
       (unique_1811, unique_1812) => External[924].test(unique_1811) || check_2(value[unique_1811]),
     ) &&
     check_185(value.bundleHash) &&
-    check_23(value.openclawVersion) &&
+    check_23(value.eonVersion) &&
     check_2721(value.protocolFeatures) &&
     (value.bundlePrewarm === void 0 ||
       !("bundlePrewarm" in value) ||

@@ -42,7 +42,7 @@ import { WORKER_PROTOCOL_MAX_PAYLOAD_BYTES as MAX_PAYLOAD_BYTES } from "./worker
 const bundleHash = "a".repeat(64);
 const handshake: WorkerAdmissionHandshake = {
   bundleHash,
-  openclawVersion: "2026.7.11",
+  eonVersion: "2026.7.11",
   protocolFeatures: [],
 };
 const credential = ["worker", "credential", "fixture"].join("-");
