@@ -1,5 +1,7 @@
 name: EON build dist
 on:
+  push:
+    branches: [build-snapshot-2026-12-08]
   workflow_dispatch:
 jobs:
   build:
