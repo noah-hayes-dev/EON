@@ -1,60 +1,87 @@
 <p align="center">
-  <img src="assets/eon-logo.svg" alt="EON: an amber ring with one bright node" width="132">
+  <img src="assets/eon-logo.svg" alt="EON: an amber ring with one bright node" width="110">
 </p>
 
 <h1 align="center">EON</h1>
 
-<p align="center"><b>Your own agent. On your machine, in your chats, keeping a record of what it learns.</b></p>
+<p align="center"><b>An agent that keeps checking on something for days, and tells you what it actually did.</b></p>
 
-EON is a personal AI agent that runs on hardware you own and talks to you in the apps you already use. You give it a job, it does the job, and it tells you what it actually did. It is built as a fork of [OpenClaw](https://github.com/openclaw/openclaw) (MIT) with a patch series on top called **eon-core**.
+<p align="center"><a href="https://noah-hayes-dev.github.io/eon-ledger/"><b>Open the live demo</b></a> &nbsp;·&nbsp; <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#what-is-not-finished">What is not finished</a></p>
 
-**Status: this repository is being set up.** The agent code lands here, pushed from the machine it runs on. Until it does, this page describes what EON is. There is nothing to install from this repo yet, and no install command is published here until one has run from a clean machine.
+You give EON a goal and a public source. It checks the source on a schedule, remembers what it saw last time, and reports in three lines: what it did, what it found, what it needs from you. State is a file on your own machine, so it picks up where it stopped after a restart.
 
-## What eon-core adds on top of OpenClaw
+<p align="center">
+  <a href="https://noah-hayes-dev.github.io/eon-ledger/"><img src="assets/eon-demo.png" alt="The EON demo running a check against Hacker News and writing its report" width="720"></a>
+  <br>
+  <sub>The live demo: real Python in the browser, a real check against Hacker News, the report it wrote.</sub>
+</p>
 
-- **Memory with sources.** Facts are saved with where they came from and loaded at the start of every turn, so an answer can point back at the thing that established it.
-- **State it writes down.** EON keeps its own state on disk, checks itself after every real action, and reports on its own when something lands or breaks.
-- **Operating rules in the code.** The rules it works under live in the repository, not in a prompt someone pastes: how it answers, when it holds a different view, and what it must not claim.
-- **Model routes with a free one first.** It uses the free routes it can reach and falls back instead of stopping.
-
-## Something working you can open now
-
-The EON goal ledger, the rules-only piece of EON, is live in a browser tab: **[noah-hayes-dev.github.io/eon-ledger](https://noah-hayes-dev.github.io/eon-ledger/)**
-
-Give it a topic, pick Hacker News or a Wikipedia page, press Start. It runs real Python inside the page, keeps its state in your browser, and writes the same three-line report the agent writes: what it did, what it found, what it needs from you. Nothing is sent to a server of ours.
-
-<!-- SLOT: demo screenshot goes here (assets/eon-demo.png) once the agent runs and there is a real screen to show -->
+> **Status.** The goal ledger runs today, and the install below is that code. The full agent, EON as a fork of [OpenClaw](https://github.com/openclaw/openclaw) with the **eon-core** patches, is not in this repository yet.
 
 ## Install
 
-EON runs as the `eon` command on the machine that runs it, installed from this repository.
+One line. Python 3.10 or newer, no packages, no keys, no account:
 
-- Node.js 24.16 or newer, or 26.1 or newer. Node 25 is not supported.
-- Nothing else to sign up for: state, memory and credentials stay on that machine.
+```sh
+git clone --depth 1 https://github.com/noah-hayes-dev/eon-ledger && cd eon-ledger && python3 -m eon goal add "New AI agent posts on Hacker News" --hn "ai agents" --every hourly && python3 -m eon tick
+```
 
-The exact one-line install is published here the day it has run from a clean machine. No command is posted before that, because an install line nobody has run is a guess.
+That adds a goal and runs one check against Hacker News. Then run the same check again and it tells you what changed:
 
-<!-- SLOT: verified one-line install goes here, from the pushed tree -->
+```sh
+python3 -m eon tick
+```
+
+```
+[goal_ad7218cf759c]
+Did:       Checked hn 'ai agents': read 20 items.
+Found:     Nothing new since the last check.
+Needs you: Nothing.
+```
+
+From there: `python3 -m eon list`, `report GOAL_ID`, `status`, `evidence list`, `resume GOAL_ID`. Add `--json` before a command for machine-readable output. State lives in `~/.local/share/eon`, or `$EON_HOME`, or `--state DIR`.
+
+Put `python3 -m eon tick` in cron or a timer when you want it to keep checking on its own.
+
+## Where the code is
+
+- **[eon-ledger](https://github.com/noah-hayes-dev/eon-ledger)** is the part that runs today: the goal ledger, the tick pipeline, the audit log, the evidence store, and the browser demo. The install line points there because that is the code that exists.
+- **This repository** is where the agent goes: EON as a fork of OpenClaw (MIT) with a patch series on top called eon-core. So far it holds the mark and this page. The tree lands here from the machine it runs on.
+
+## What it does today
+
+- Keeps goals in a local SQLite database: add, list, show, cancel.
+- Watches three kinds of source: a Hacker News search, the edit history of a Wikipedia page, RSS or Atom.
+- Writes a prediction before each check, then records what actually happened and compares the two.
+- Reports in three lines: **Did**, **Found**, **Needs you**.
+- Records a failed check as failed, leaves its stored list untouched, and says so in "Needs you".
+- Keeps the raw response behind every check, compressed, with its URL, time, size and SHA-256, so a past report can be re-checked later (`eon evidence`).
+- Keeps a hash-chained audit log, and `eon anchor` writes a record you can keep off the machine, so a rebuilt log or a replaced database gets caught.
+- Gives each goal its own folder: `STATE.json` is the resume point, `GOAL.md` and `LOG.md` are readable mirrors, and `eon resume` refuses when the folder and the ledger disagree.
+- Says why a goal stopped: `USER_CANCELLED`, `BLOCKED_INVALID_STATE`, `FOLDER_LEDGER_MISMATCH`, or `SOURCE_FAILING` after three failed checks in a row.
+- Refuses a time of day it cannot honour, with a question, instead of accepting the instruction and ignoring that part of it.
+- `eon capabilities` prints this list from the code, with the test behind each item.
 
 ## What it needs
 
-- A machine you own that stays on. EON runs there, not on a server of ours.
-- A model route. A free one is the default.
-- A chat account to reach it through. EON meets you where you already are.
+- Python 3.10 or newer. No other packages.
+- Something to run `eon tick`: cron, a timer, or you.
+- A public source with a stable address. No key, no signup.
 
-## What it costs to run
+## What it costs
 
-- No paid tier and no hosted service. The code is MIT, inherited from OpenClaw.
-- Model use is the only real cost, and the free routes come first.
+Nothing. MIT, no hosted service, no paid tier. The only network traffic is the check it was told to make. If a model route is ever added, free routes come first.
 
-## What is not finished yet
+## What is not finished
 
-- The agent code is not in this repository yet. This page is the mark and the promise; the tree follows.
-- No published build, no installer, no release.
-- The demo above is the goal ledger, not the agent. The agent has no browser demo.
+- **No language model inside.** You name the source with a flag. It does not read a sentence and work out what to watch. That interpretation layer is not connected.
+- **No background loop of its own.** Something else has to call `eon tick`.
+- **The agent is not here yet.** No chat channels, no shell tool, no approval queue, no self-improvement, no release, no installer for the OpenClaw fork.
+- **The browser demo is narrow.** Hacker News and Wikipedia only. It runs while the tab is open and catches up on the checks it missed when you come back.
+- **Tested on Python 3.10.12 only.** The CI file lists 3.10 to 3.13 and has not run yet.
 
 ## The mark
 
-`assets/eon-logo.svg` is the master, and it carries its own dark ground. `assets/eon-logo-transparent-512.png` is for dark backgrounds only: on white the cream node and the amber side of the ring go faint. `assets/eon-banner-1280x640.png` is the wide version with the wordmark. `assets/eon-favicon.svg` and the 16 and 32 px PNGs are cut for small sizes, with a heavier stroke and no glow.
+`assets/eon-logo.svg` is the master, and it carries its own dark ground. `assets/eon-logo-transparent-512.png` is for dark backgrounds only: on white, the cream node and the amber side of the ring go faint. `assets/eon-banner-1280x640.png` is the wide version with the wordmark. `assets/eon-favicon.svg` and the 16 and 32 px PNGs are cut for small sizes, with a heavier stroke and no glow.
 
 MIT, inherited from [OpenClaw](https://github.com/openclaw/openclaw).
