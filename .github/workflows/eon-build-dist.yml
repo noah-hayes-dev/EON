@@ -21,10 +21,10 @@ jobs:
       - name: Generate kysely types
         run: node scripts/generate-kysely-types.mts
       - name: Build (runtime only, no declarations)
-        run: pnpm build runtime
+        run: pnpm build package
         env:
           OPENCLAW_TSDOWN_MAX_OLD_SPACE_MB: "6144"
-          OPENCLAW_BUILD_WORKER_DEPLOY_BUNDLE: "1"
+          OPENCLAW_RUN_NODE_SKIP_DTS_BUILD: "1"
       - name: Mark artifact as declaration-free
         run: |
           echo "RUNTIME-ONLY BUILD. Declaration emit was skipped (build profile: runtime)." > dist/DECLARATIONS-SKIPPED.txt

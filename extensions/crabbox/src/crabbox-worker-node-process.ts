@@ -332,7 +332,7 @@ const { once } = require("node:events");
   const packageRoot = path.join(runtimeDir, "node_modules", "openclaw");
   if ([".openclaw-lifecycle-pending", "dist/openclaw-install-guard"].some((file) => fs.existsSync(path.join(packageRoot, file)))) throw new Error("Cloud worker saved package requires repair; resume refused");
   const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"));
-  if (manifest.name !== "openclaw" || manifest.version !== ${JSON.stringify(request.openclawVersion)}) throw new Error("Cloud worker saved package identity changed; resume refused");
+  if (manifest.name !== "openclaw" || manifest.version !== ${JSON.stringify(request.eonVersion)}) throw new Error("Cloud worker saved package identity changed; resume refused");
   // The saved process receipt names the actual CLI, not a compile-cache respawn.
   const nodeEnv = { ...process.env, OPENCLAW_STATE_DIR: stateDir, NODE_DISABLE_COMPILE_CACHE: "1", OPENCLAW_NO_RESPAWN: "1" };
   nodeEnv.PATH = path.dirname(process.execPath) + path.delimiter + path.join(runtimeDir, "node_modules", "openclaw", "dist", "worker-tools", "bin") + path.delimiter + (nodeEnv.PATH || "");

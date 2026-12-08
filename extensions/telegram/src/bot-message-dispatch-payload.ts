@@ -14,7 +14,7 @@ import { resolveTelegramTargetChatType } from "./targets.js";
 export const projectPayloadForDelivery = (
   turn: Turn,
   payload: ReplyPayload,
-  delivery?: CurrentTurnTranscriptFinal["openclawDelivery"],
+  delivery?: CurrentTurnTranscriptFinal["eonDelivery"],
 ): ReplyPayload | undefined => {
   // Persisted delivery facts can accompany raw MEDIA lines; transcript text is not fully prepared.
   const projected = createOutboundPayloadPlan([payload])[0]?.payload;

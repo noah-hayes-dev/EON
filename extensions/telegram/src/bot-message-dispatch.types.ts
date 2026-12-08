@@ -60,7 +60,7 @@ export type TelegramReasoningLevel = "off" | "on" | "stream";
 export type TelegramTranscriptMirrorPayload = { text?: string; mediaUrls?: string[] };
 export type CurrentTurnTranscriptFinal = Pick<
   NonNullable<Awaited<ReturnType<typeof readLatestAssistantTextByIdentity>>>,
-  "text" | "openclawDelivery"
+  "text" | "eonDelivery"
 > & { messageId?: string };
 
 export type FreshTelegramSessionEntryLoader = ((

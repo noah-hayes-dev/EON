@@ -219,8 +219,8 @@ export function buildAnthropicCliBackend(
     nativeToolMode: "selectable",
     hostOwnedTools: ["exec", "process"],
     toolAvailabilityEnforcement: "execution-args",
-    transformSystemPrompt: ({ systemPrompt, openClawMcpToolNames }) =>
-      appendClaudeCliToolNamingGuidance(systemPrompt, openClawMcpToolNames),
+    transformSystemPrompt: ({ systemPrompt, eonMcpToolNames }) =>
+      appendClaudeCliToolNamingGuidance(systemPrompt, eonMcpToolNames),
     projectNativeToolAuthority: projectClaudeNativeToolAuthority,
     resolveManagedNativeTools: resolveClaudeManagedNativeTools,
     nativeToolSearch: "ToolSearch",

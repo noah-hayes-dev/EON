@@ -140,7 +140,7 @@ export function createCurrentTurnTranscriptFinalResolver(params: {
       return {
         ...(latest.id ? { messageId: latest.id } : {}),
         text: latest.text,
-        ...(latest.openclawDelivery ? { openclawDelivery: latest.openclawDelivery } : {}),
+        ...(latest.eonDelivery ? { eonDelivery: latest.eonDelivery } : {}),
       };
     } catch (err) {
       logVerbose(`telegram transcript final candidate lookup failed: ${formatErrorMessage(err)}`);
