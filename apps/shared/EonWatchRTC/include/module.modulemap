@@ -1,0 +1,4 @@
+module OpenClawWatchRTC {
+    header "EonWatchRTC.h"
+    export *
+}

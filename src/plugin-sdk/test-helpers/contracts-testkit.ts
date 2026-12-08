@@ -1,0 +1,75 @@
+/**
+ * Core plugin SDK contract-test fixture builders and registration helpers.
+ */
+import type { EonConfig } from "../../config/config.js";
+import type { PluginRegistryParams } from "../../plugins/registry-types.js";
+import { createPluginRegistry, type PluginRecord } from "../../plugins/registry.js";
+import { createPluginRuntime } from "../../plugins/runtime/index.js";
+import { createPluginRecord } from "../../plugins/status.test-helpers.js";
+import type { EonPluginApi } from "../plugin-entry.js";
+export { assertNoImportTimeSideEffects } from "./import-side-effects.js";
+
+/** Creates a minimal plugin registry fixture with quiet logger defaults. */
+export function createPluginRegistryFixture(
+  config = {} as EonConfig,
+  params: {
+    allowProcessHomeSessionCatalogs?: boolean;
+    hostServices?: PluginRegistryParams["hostServices"];
+  } = {},
+) {
+  return {
+    config,
+    registry: createPluginRegistry({
+      logger: {
+        info() {},
+        warn() {},
+        error() {},
+        debug() {},
+      },
+      runtime: createPluginRuntime(),
+      allowProcessHomeSessionCatalogs: params.allowProcessHomeSessionCatalogs ?? true,
+      ...(params.hostServices ? { hostServices: params.hostServices } : {}),
+    }),
+  };
+}
+
+/** Registers one plugin record against a registry fixture and invokes its register hook. */
+export function registerTestPlugin(params: {
+  registry: ReturnType<typeof createPluginRegistry>;
+  config: EonConfig;
+  record: PluginRecord;
+  register(api: EonPluginApi): void;
+}) {
+  params.registry.registry.plugins.push(params.record);
+  params.register(
+    params.registry.createApi(params.record, {
+      config: params.config,
+      hookPolicy: params.config.plugins?.entries?.[params.record.id]?.hooks,
+    }),
+  );
+}
+
+/** Registers a virtual plugin record for tests that do not need a real package path. */
+export function registerVirtualTestPlugin(params: {
+  registry: ReturnType<typeof createPluginRegistry>;
+  config: EonConfig;
+  id: string;
+  name: string;
+  source?: string;
+  kind?: PluginRecord["kind"];
+  contracts?: PluginRecord["contracts"];
+  register(this: void, api: EonPluginApi): void;
+}) {
+  registerTestPlugin({
+    registry: params.registry,
+    config: params.config,
+    record: createPluginRecord({
+      id: params.id,
+      name: params.name,
+      source: params.source ?? `/virtual/${params.id}/index.ts`,
+      ...(params.kind ? { kind: params.kind } : {}),
+      ...(params.contracts ? { contracts: params.contracts } : {}),
+    }),
+    register: params.register,
+  });
+}
