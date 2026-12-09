@@ -18,6 +18,15 @@ You give EON a goal and a public source. It checks the source on a schedule, rem
 
 > **Status.** The goal ledger runs today, and the install below is that code. The full agent, EON as a fork of an MIT-licensed open-source assistant with the **eon-core** patches, is not on this branch. Its tree is on branch `build-snapshot-2026-12-08`: a typecheck-only snapshot, no tests, no installer, no release.
 
+## Five minutes
+
+1. **[Open the live demo](https://noah-hayes-dev.github.io/eon-ledger/)** and run a check against Hacker News in the page. No install, no account.
+2. Run the ledger on your own machine: the three commands under [Install](#install). It writes a report in three lines.
+3. `python3 -m eon capabilities` prints what it can do, with the test behind each line.
+4. `python3 -m unittest discover -s tests -t .` runs 130 tests in about 11 seconds. No network, no packages.
+
+That is the whole claim: a small thing that runs, and evidence you can re-run.
+
 ## Install
 
 Paste this block into a terminal. Python 3.10 or newer, no packages, no keys, no account:
@@ -88,7 +97,7 @@ Nothing. MIT, no hosted service, no paid tier. The only network traffic is the c
 - **No background loop of its own.** Something else has to call `eon tick`.
 - **The agent is not here yet.** No chat channels, no shell tool, no approval queue, no self-improvement, no release, no installer for the agent.
 - **The browser demo is narrow.** Hacker News and Wikipedia only. It runs while the tab is open and catches up on the checks it missed when you come back.
-- **Tested by hand on Python 3.10.12.** CI runs the suite on 3.10, 3.11, 3.12 and 3.13: 46 runs, all green, the last on 2026-12-05.
+- **Tested by hand on Python 3.10.12:** 130 tests, all passing, 9 Dec 2026. CI runs the same suite on 3.10, 3.11, 3.12 and 3.13; the newest run, #47 on 9 Dec 2026, passed.
 
 ## The mark
 
