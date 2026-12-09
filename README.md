@@ -16,7 +16,7 @@ You give EON a goal and a public source. It checks the source on a schedule, rem
   <sub>The live demo: real Python in the browser, a real check against Hacker News, the report it wrote.</sub>
 </p>
 
-> **Status.** The goal ledger runs today, and the install below is that code. The full agent, EON as a fork of [OpenClaw](https://github.com/openclaw/openclaw) with the **eon-core** patches, is not in this repository yet.
+> **Status.** The goal ledger runs today, and the install below is that code. The full agent, EON as a fork of an MIT-licensed open-source assistant with the **eon-core** patches, is not on this branch. Its tree is on branch `build-snapshot-2026-12-08`: a typecheck-only snapshot, no tests, no installer, no release.
 
 ## Install
 
@@ -56,7 +56,7 @@ Put `python3 -m eon tick` in cron or a timer when you want it to keep checking o
 ## Where the code is
 
 - **[eon-ledger](https://github.com/noah-hayes-dev/eon-ledger)** is the part that runs today: the goal ledger, the tick pipeline, the audit log, the evidence store, and the browser demo. The install block points there because that is the code that exists.
-- **This repository** is where the agent goes: EON as a fork of OpenClaw (MIT) with a patch series on top called eon-core. So far it holds the mark and this page. The tree lands here from the machine it runs on.
+- **This repository** is where the agent goes: EON as a fork of an MIT-licensed open-source assistant with a patch series on top called eon-core. `main` holds the mark and this page. The tree currently sits on branch `build-snapshot-2026-12-08`, which typechecks only. It lands on `main` once it has been rebranded and tested.
 
 ## What it does today
 
@@ -86,7 +86,7 @@ Nothing. MIT, no hosted service, no paid tier. The only network traffic is the c
 
 - **No language model inside.** You name the source with a flag. It does not read a sentence and work out what to watch. That interpretation layer is not connected.
 - **No background loop of its own.** Something else has to call `eon tick`.
-- **The agent is not here yet.** No chat channels, no shell tool, no approval queue, no self-improvement, no release, no installer for the OpenClaw fork.
+- **The agent is not here yet.** No chat channels, no shell tool, no approval queue, no self-improvement, no release, no installer for the agent.
 - **The browser demo is narrow.** Hacker News and Wikipedia only. It runs while the tab is open and catches up on the checks it missed when you come back.
 - **Tested on Python 3.10.12 only.** The CI file lists 3.10 to 3.13 and has not run yet.
 
@@ -94,4 +94,4 @@ Nothing. MIT, no hosted service, no paid tier. The only network traffic is the c
 
 `assets/eon-logo.svg` is the master, and it carries its own dark ground. `assets/eon-logo-transparent-512.png` is for dark backgrounds only: on white, the cream node and the amber side of the ring go faint. `assets/eon-banner-1280x640.png` is the wide version with the wordmark. `assets/eon-favicon.svg` and the 16 and 32 px PNGs are cut for small sizes, with a heavier stroke and no glow.
 
-MIT, inherited from [OpenClaw](https://github.com/openclaw/openclaw).
+MIT. The upstream project this is forked from is credited in [NOTICE](NOTICE).
