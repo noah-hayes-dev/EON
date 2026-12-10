@@ -67,6 +67,8 @@ Put `python3 -m eon tick` in cron or a timer when you want it to keep checking o
 - **[eon-ledger](https://github.com/noah-hayes-dev/eon-ledger)** is the part that runs today: the goal ledger, the tick pipeline, the audit log, the evidence store, and the browser demo. The install block points there because that is the code that exists.
 - **This repository** is where the agent goes: EON as a fork of an MIT-licensed open-source assistant with a patch series on top called eon-core. `main` holds the mark and this page. The tree currently sits on branch `build-snapshot-2026-12-08`, which typechecks only. It lands on `main` once it has been rebranded and tested.
 
+The branch `build-snapshot-2026-12-08` is a snapshot of the upstream project as it stood on 8 December 2026, kept as a build reference for that work. It is upstream's code rather than EON's, it still carries the upstream name throughout, it is not maintained, and it will not be updated.
+
 ## What it does today
 
 - Keeps goals in a local SQLite database: add, list, show, cancel.
