@@ -38,17 +38,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.9"
+      # setup-python has no 3.9 build for this runner's image, so the old interpreter comes from
+      # the official image: the point is to run the guard on a real 3.9, not to simulate one
       - name: An old Python gets one useful line, not an import error
         run: |
           set +e
-          out=$(python -m eon status 2>&1)
+          out=$(docker run --rm -v "$PWD:/w" -w /w python:3.9-slim python -m eon status 2>&1)
           code=$?
           echo "$out"
           if [ "$code" -eq 0 ]; then echo "expected a non-zero exit on 3.9"; exit 1; fi
           echo "$out" | grep -q "needs Python 3.10 or newer" || { echo "the guard did not fire"; exit 1; }
+          echo "the guard fired on $(docker run --rm python:3.9-slim python -V 2>&1)"
 
   readme-network:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
