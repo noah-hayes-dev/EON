@@ -1,0 +1,10 @@
+{
+  "checked": "2026-12-11",
+  "source": "https://platform.openai.com/docs/pricing",
+  "unit": "US dollars per 1,000,000 tokens",
+  "note": "Published list prices, Standard tier, as read from the page above on the date above. Providers change prices and this file is not updated by itself: check the source, and put your own model's two numbers here if it is not listed. A model that is not in this file is reported as 'price unknown', never guessed.",
+  "models": {
+    "gpt-6.2-sol": {"input_per_mtok": 2.0, "output_per_mtok": 10.0},
+    "gpt-6.1-sol": {"input_per_mtok": 2.0, "output_per_mtok": 10.0}
+  }
+}

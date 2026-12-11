@@ -1,3 +1,8 @@
 EON is built on OpenClaw (https://github.com/openclaw/openclaw), which is
 MIT licensed, Copyright (c) 2026 OpenClaw Foundation. Portions of this
 project remain under that copyright and those terms.
+
+The goal ledger in `eon/`, the tests in `tests/`, the browser demo in `docs/` and the
+design notes in `design/` are the same files as github.com/noah-hayes-dev/eon-ledger at
+commit dc0fa3c, by the same author and under the same MIT licence. `eon/agent/` and the
+agent's tests are new in this repository.

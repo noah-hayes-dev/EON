@@ -1,0 +1,51 @@
+EON agent: red-then-green evidence, recorded 2026-12-11
+Command: python3 tools/agent_red_green.py
+Python 3.10.12. Each behaviour is broken on purpose in a copy of the tree; the named
+test has to fail, and the same test passes before the break (the baseline check).
+
+EON agent: red-then-green evidence
+10 behaviours, one deliberate break each, in a copy of this tree.
+A green baseline first: the tests pass before anything is broken.
+
+RED -> GREEN  a run that stops without a report is labelled, not passed off as done
+              eon/agent/loop.py: broke one line
+              tests.test_agent_loop.TestLoop.test_text_without_a_report_ends_the_run_and_is_labelled
+              FAIL: test_text_without_a_report_ends_the_run_and_is_labelled (tests.test_agent_loop.TestLoop)
+RED -> GREEN  the step cap is enforced
+              eon/agent/loop.py: broke one line
+              tests.test_agent_loop.TestLoop.test_step_cap_stops_a_loop_that_never_reports
+              FAIL: test_step_cap_stops_a_loop_that_never_reports (tests.test_agent_loop.TestLoop)
+RED -> GREEN  a missing key is refused before anything is sent
+              eon/agent/cli.py: broke one line
+              tests.test_agent_cli.TestAgentCli.test_no_key_refuses_before_any_request
+              FAIL: test_no_key_refuses_before_any_request (tests.test_agent_cli.TestAgentCli)
+RED -> GREEN  a ledger refusal comes back to the model as an error result
+              eon/agent/tools.py: broke one line
+              tests.test_agent_tools.TestToolbox.test_ledger_refusal_becomes_an_error_result
+              ERROR: test_ledger_refusal_becomes_an_error_result (tests.test_agent_tools.TestToolbox)
+RED -> GREEN  every tool call reaches the audit log
+              eon/agent/loop.py: broke one line
+              tests.test_agent_loop.TestLoop.test_every_step_is_in_the_audit_chain
+              ERROR: test_every_step_is_in_the_audit_chain (tests.test_agent_loop.TestLoop)
+RED -> GREEN  usage is summed across the calls in a run
+              eon/agent/loop.py: broke one line
+              tests.test_agent_cli.TestAgentCli.test_a_whole_run_through_the_real_request_path
+              FAIL: test_a_whole_run_through_the_real_request_path (tests.test_agent_cli.TestAgentCli)
+RED -> GREEN  an unpriced model is unknown, not free
+              eon/agent/model.py: broke one line
+              tests.test_agent_model.TestCost.test_unpriced_model_is_unknown_not_zero
+              FAIL: test_unpriced_model_is_unknown_not_zero (tests.test_agent_model.TestCost)
+RED -> GREEN  a run left RUNNING by a dead process is marked INTERRUPTED on resume
+              eon/agent/loop.py: broke one line
+              tests.test_agent_loop.TestResume.test_interrupted_run_is_marked_and_resumes
+              FAIL: test_interrupted_run_is_marked_and_resumes (tests.test_agent_loop.TestResume)
+RED -> GREEN  the price table says where its numbers came from
+              eon/agent/prices.json: broke one line
+              tests.test_agent_model.TestCost.test_the_shipped_price_table_says_where_it_came_from_and_when
+              FAIL: test_the_shipped_price_table_says_where_it_came_from_and_when (tests.test_agent_model.TestCost)
+RED -> GREEN  the browser demo bundle matches the sources it was built from
+              docs/eon_bundle.json: broke one line
+              tests.test_capabilities.TestPublishedRoot.test_the_browser_bundle_matches_the_sources
+              FAIL: test_the_browser_bundle_matches_the_sources (tests.test_capabilities.TestPublishedRoot)
+
+every behaviour has a test that fails when the behaviour is removed

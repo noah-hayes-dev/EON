@@ -1,0 +1,14 @@
+A real run of the loop, 2026-12-11, recorded from the terminal.
+The model route is a local stub that speaks the same HTTP shape as a provider, so the
+run is real end to end except for the model's judgement: the goal, the ledger write,
+the Hacker News check and the report are the code in this repo.
+Command:
+  EON_MODEL_API_KEY=sk-scripted EON_MODEL=gpt-6.2-sol python3 -m eon agent --base-url http://127.0.0.1:8765/v1 \
+    "Check Hacker News for new posts about AI agents every hour and tell me what changed"
+
+[run_c9608bd32e3f]  DONE  model gpt-6.2-sol  steps 3/8
+Did:       Added a goal for new AI-agent posts on Hacker News and ran the first check.
+Found:     First look. 20 items recorded as the starting point. Latest: Instinct and Twin banned from WhatsApp; Show HN: ClosedNS Webcrawl; Running Self-Hosted AI Agents
+Needs you: Nothing.
+cost:      2340 in, 276 out; $0.0074 at the prices in eon/agent/prices.json
+resume:    python3 -m eon agent --resume run_c9608bd32e3f

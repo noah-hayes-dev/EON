@@ -1,0 +1,104 @@
+## Implemented and verified (7)
+- goal ledger (add, list, show, cancel)
+    PASS    tests.test_goals.TestGoals.test_add_and_list
+    PASS    tests.test_goals.TestGoals.test_cancel
+- persistent state across restarts (SQLite)
+    PASS    tests.test_store.TestStore.test_restart_persistence
+    PASS    tests.test_interpret.TestContract.test_goal_and_decision_survive_restart
+- checksummed migrations, with an honest backfill of old databases
+    PASS    tests.test_store.TestStore.test_migration_checksum_mismatch
+    PASS    tests.test_origin.TestOriginalInstruction.test_migration_backfills_old_database_honestly
+- original instruction and provenance kept on every goal, append-only
+    PASS    tests.test_origin.TestOriginalInstruction.test_interpreted_goal_keeps_original_and_provenance
+    PASS    tests.test_origin.TestOriginalInstruction.test_generated_text_and_original_disagree
+    PASS    tests.test_origin.TestOriginalInstruction.test_origin_is_append_only
+- security boundary: goals only through the user's command or a validated interpretation
+    PASS    tests.test_security_boundary.TestSecurityBoundary.test_only_two_call_sites_create_goals
+    PASS    tests.test_security_boundary.TestSecurityBoundary.test_add_goal_is_reached_only_with_validated_spec
+    PASS    tests.test_security_boundary.TestSecurityBoundary.test_dangerous_actions_never_validate_whatever_the_confidence
+- an instruction part EON cannot honour is never silently dropped: time of day is refused with a question, stray fields are reported
+    PASS    tests.test_discarded.TestDiscarded.test_time_hint_is_never_accepted_and_dropped
+    PASS    tests.test_discarded.TestDiscarded.test_every_nonnull_field_is_used_or_reported
+    PASS    tests.test_discarded.TestDiscarded.test_discard_notice_still_shown_for_stray_fields
+- tick: predict before act, measure, record
+    PASS    tests.test_pipeline.TestPipeline.test_prediction_precedes_action
+    PASS    tests.test_pipeline.TestPipeline.test_second_tick_reports_only_new
+
+## Implemented but incompletely verified (11)
+- external audit anchor (eon anchor, audit-verify --anchors): detects truncation, rebuild and replacement up to the last anchor
+    PASS    tests.test_anchor.TestAnchor.test_truncation_caught
+    PASS    tests.test_anchor.TestAnchor.test_edit_with_recompute_is_caught_by_the_anchor
+    PASS    tests.test_anchor.TestAnchor.test_rebuild_with_id_counter_reset_caught
+    PASS    tests.test_anchor.TestAnchor.test_replacement_by_a_different_database_caught
+    note: protects nothing written after the newest anchor, nothing if the attacker controls the anchor store, and no automatic anchoring runs (design/AUDIT_ANCHOR_DESIGN.md)
+- evidence retention: the raw response behind every check is kept with its url, time, size and sha256 (eon evidence list, verify, stats, export)
+    PASS    tests.test_evidence.TestEvidence.test_raw_bytes_are_kept_exactly
+    PASS    tests.test_evidence.TestEvidence.test_verify_passes_on_untouched_evidence
+    PASS    tests.test_evidence.TestEvidence.test_tampered_payload_is_caught_by_the_hash
+    PASS    tests.test_evidence.TestEvidence.test_tamper_with_recomputed_hash_is_caught_by_the_audit_row
+    PASS    tests.test_evidence.TestEvidence.test_changed_item_list_is_caught
+    PASS    tests.test_evidence.TestEvidence.test_unreadable_response_is_still_kept
+    PASS    tests.test_evidence.TestEvidence.test_export_gives_bytes_anyone_can_hash
+    PASS    tests.test_evidence.TestEvidence.test_nothing_is_deleted
+    note: proves the stored copy is unchanged since the fetch, not that the source was truthful or that the report text followed from it; an attacker who rewrites the evidence row and the audit chain is only caught by an anchor taken before the edit; HTTP status and headers are not kept; nothing is ever deleted, so the state directory grows about 3 MB per goal per month at hourly checks (design/EVIDENCE_RETENTION.md)
+- folder per goal (STATE.json resume point, GOAL.md and LOG.md mirrors, ticks with prediction, observation and evidence, quarantine, eon resume and --recover)
+    PASS    tests.test_folders.TestFolderLayout.test_folder_holds_everything_the_goal_needs
+    PASS    tests.test_folders.TestFolderLayout.test_second_tick_appends_and_keeps_the_first
+    PASS    tests.test_folders.TestFolderLayout.test_two_goals_share_no_files
+    PASS    tests.test_folders.TestFolderLayout.test_hand_edited_state_is_refused
+    PASS    tests.test_folders.TestFolderLayout.test_hand_edited_seen_set_is_refused
+    PASS    tests.test_folders.TestFolderLayout.test_folder_deleted_is_reported_and_rebuildable
+    PASS    tests.test_folders.TestCrashBoundaries.test_a_real_kill_at_each_write_boundary
+    PASS    tests.test_folders.TestCrashBoundaries.test_recovery_quarantines_instead_of_deleting
+    PASS    tests.test_folders.TestCrashBoundaries.test_restarted_process_shows_the_same_state
+    note: STATE.json is rebuilt from the ledger on recovery, so an uncommitted tick's files are quarantined rather than restored; a mismatch is only noticed when eon resume or a report is asked for, nothing checks on every tick; the browser demo has no folder tree (IndexedDB only) (design/GOAL_FOLDER_ARCHITECTURE.md)
+- stopping reasons recorded and shown (USER_CANCELLED, BLOCKED_INVALID_STATE, FOLDER_LEDGER_MISMATCH, SOURCE_FAILING)
+    PASS    tests.test_folders.TestStoppingReasons.test_cancel_records_a_reason
+    PASS    tests.test_folders.TestStoppingReasons.test_blocked_goal_records_the_validation_failure
+    PASS    tests.test_folders.TestStoppingReasons.test_repeated_source_failure_is_shown_and_then_cleared
+    note: SOURCE_FAILING is a reason on a goal that keeps retrying, not a stop; NEEDS_USER has no producer yet
+- hash-chained audit log with tamper detection
+    PASS    tests.test_store.TestStore.test_audit_tamper_detected
+    note: detects edits to a past row only; deleting the last rows or rebuilding the chain is not detected (design/AUDIT_ANCHOR_DESIGN.md)
+- watch tool: Hacker News, Wikipedia page history, RSS/Atom feeds
+    PASS    tests.test_watch.TestWatch.test_hn
+    PASS    tests.test_watch.TestWatch.test_feed_rss
+    PASS    tests.test_watch.TestWatch.test_wikipedia
+    note: suite uses a fake fetcher; the live network path was checked by hand, not by a test, and a source format change makes a check fail
+- failed fetch recorded honestly, stored list unchanged
+    PASS    tests.test_pipeline.TestPipeline.test_failure_is_reported_and_state_unchanged
+    note: only one test covers it
+- interrupted action recovery (marked INTERRUPTED, never retried)
+    PASS    tests.test_pipeline.TestPipeline.test_interrupted_action_recovered
+    note: only one test covers it
+- report: Did / Found / Needs you
+    PASS    tests.test_pipeline.TestPipeline.test_second_tick_reports_only_new
+    note: only one test covers it
+- interpretation contract: agent validates every model output before any goal exists (tested with MOCK model outputs only)
+    PASS    tests.test_interpret.TestContract.test_valid_creates_correct_goal
+    PASS    tests.test_interpret.TestContract.test_confidence_cannot_authorize
+    PASS    tests.test_interpret.TestContract.test_hostile_outputs_do_not_touch_history
+    note: no real model has ever produced an output; the validator refuses a time of day with a question
+- corrupted goal state is blocked, never executed
+    PASS    tests.test_interpret.TestContract.test_corrupt_goal_row_is_blocked_not_run
+    note: covers invalid source, argument and interval only
+
+## Planned or unavailable (9)
+- time-of-day scheduling
+    note: planned, no code
+- browser demo (Pyodide, IndexedDB)
+    note: code exists but no unit test is named for it; checked by tools/demo_browser_test.mjs and tools/demo_upgrade_test.mjs (headless Chrome), scripts that are not part of the unit suite or CI; the upgrade test starts from the database the published demo at 681e568 wrote and reaches schema 5 with the goal, report and chain intact
+- real trained model connected to the agent
+    note: planned, no code
+- language-model planning or reasoning
+    note: planned, no code
+- natural-language goal parsing
+    note: planned, no code
+- approval queue for consequential actions
+    note: planned, no code
+- sandboxed shell tool
+    note: planned, no code
+- memory contradiction detection and versioning
+    note: planned, no code
+- self-improvement proposals
+    note: planned, no code
