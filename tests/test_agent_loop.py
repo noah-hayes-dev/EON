@@ -130,6 +130,9 @@ class TestLoop(StateCase):
         self.assertEqual(result["status"], "FAILED")
         self.assertIn("HTTP 401", result["error"])
         self.assertIn("--resume", result["report"]["needs"])
+        # the report says what happened in words; the provider's message is printed once, as the error
+        self.assertNotIn("HTTP 401", result["report"]["found"])
+        self.assertIn("nothing was checked", result["report"]["found"])
         self.assertIn("run.failed", audit_actions(self.store))
         resumed = loop.run(self.store, ScriptedModel(turn(tools=[("report", FINISH)])), "", run_id=result["run_id"])
         self.assertEqual(resumed["status"], "DONE")

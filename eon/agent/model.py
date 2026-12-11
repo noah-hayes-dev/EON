@@ -125,13 +125,33 @@ def parse_reply(raw, model: str = "") -> Turn:
 
 
 def http_error_text(error: urllib.error.HTTPError) -> str:
-    """The provider's own words, or its reason line when the body is not readable."""
-    detail = ""
+    """One line: the status, then the provider's own message if the body carries one.
+
+    The body is never printed whole. A provider's error payload is a JSON document with
+    fields nobody needs in a terminal, and printing it twice (once in the report, once as an
+    error) buries the one sentence that says what to fix.
+    """
+    raw = ""
     try:
-        detail = error.read().decode("utf-8", "replace")[:400]
+        raw = error.read().decode("utf-8", "replace")
     except Exception:  # the body is a courtesy; the status is the fact
-        detail = ""
-    return f"the model route answered HTTP {error.code}: {detail or error.reason}"
+        raw = ""
+    message = ""
+    try:
+        body = json.loads(raw)
+    except ValueError:
+        body = None
+    if isinstance(body, dict):
+        inner = body.get("error")
+        if isinstance(inner, dict):
+            message = inner.get("message") or ""
+        elif isinstance(inner, str):
+            message = inner
+        message = message or body.get("message") or ""
+    if not message:
+        message = raw
+    message = " ".join(message.split())[:300]
+    return f"the model route answered HTTP {error.code}: {message or error.reason}"
 
 
 def http_post(url: str, headers: dict, payload: dict, timeout: float):
@@ -199,6 +219,9 @@ def estimate_cost(usage: Usage, prices: dict, model: str):
 def describe_cost(usage: Usage, prices: dict, model: str) -> str:
     cost = estimate_cost(usage, prices, model)
     tokens = f"{usage.input_tokens} in, {usage.output_tokens} out"
+    if usage.input_tokens == 0 and usage.output_tokens == 0:
+        # a zero here means "no charge", not "free at this price": say which
+        return f"{tokens}; nothing was billed (no model call completed)"
     if cost is None:
         return f"{tokens}; price unknown for {model or 'this model'} (add it to eon/agent/prices.json)"
     if cost == 0:

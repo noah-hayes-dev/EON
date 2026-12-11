@@ -47,7 +47,15 @@ Found:     First look. 20 items recorded as the starting point. Latest: Where AI
 Needs you: Nothing.
 ```
 
-**`python3 -m eon tick` only runs goals that are due**, and a new goal is due one interval from now, so a second tick straight away prints `nothing due` rather than a report. To check now, force it:
+**`python3 -m eon tick` only runs goals that are due**, and a new goal is due one interval from now, so a second tick straight away tells you what is waiting instead of writing a report:
+
+```
+nothing due
+  goal_ff332d31a200 is next due 2026-12-11 14:49:16Z: New AI agent posts on Hacker News
+run it now: python3 -m eon tick --force --goal goal_ff332d31a200
+```
+
+To check now, force it:
 
 ```sh
 python3 -m eon tick --force --goal GOAL_ID
@@ -143,24 +151,18 @@ That is not an error. The run happened, and EON is telling you it does not know 
 
 ### A key that is wrong or expired
 
-A key that is wrong or expired gets further than that: the first model call is made, the provider refuses it, and the run stops as `FAILED`. The provider's own error body is printed in full, twice — once inside `Found:` and once under `error:` — so expect a wall of JSON rather than a sentence:
+A wrong or expired key fails at the first call and stops the run as `FAILED`. The provider's own sentence is printed once, on the `error:` line:
 
 ```
-[run_7f02f64315a0]  FAILED  model gpt-6.2-sol  steps 0/8
+[run_c1b0e8873001]  FAILED  model gpt-6.2-sol  steps 0/8
 Did:       Ran 0 step(s) before the model route failed.
-Found:     the model route answered HTTP 401: {
-  "error": {
-    "message": "Incorrect API key provided: sk-inval************test. You can find your API key at https://platform.openai.com/account/api-keys.",
-    ...
-  },
-  "status": 401
-}
-Needs you: Fix the route, then: python3 -m eon agent --resume run_7f02f64315a0
-cost:      0 in, 0 out; $0.00 at the prices in eon/agent/prices.json
-error:     the model route answered HTTP 401: ...
+Found:     The model route refused the call, so nothing was checked and nothing changed.
+Needs you: Fix the route (key, model name, base URL), then: python3 -m eon agent --resume run_c1b0e8873001
+cost:      0 in, 0 out; nothing was billed (no model call completed)
+error:     the model route answered HTTP 401: Incorrect API key provided: sk-inval************test. You can find your API key at https://platform.openai.com/account/api-keys.
 ```
 
-Read the status code and the message: 401 is the key, 404 is usually the model name. Nothing reached the ledger, nothing was charged, and `--resume` picks the run up once the route works.
+401 is the key, 404 is usually the model name. Nothing reached the ledger, nothing was charged, and `--resume` picks the run up once the route works.
 
 What the loop does, in order: it sends your goal and seven tool descriptions to the model; runs whatever tools the model asks for; sends the results back; repeats until the model calls `report` (or it hits the step cap of 8 model calls). The tools are `add_goal`, `tick`, `last_report`, `list_goals`, `remember`, `recall` and `report`. That is the agent's whole reach: the ledger, plus one memory file in the state directory. No shell, no files outside the state directory, no network beyond the ledger's own sources. Every model call and every tool call goes into the ledger's hash-chained audit log, so a report can be checked against what the tools actually returned. The conversation is saved after every step; a run cut off mid-way is marked `INTERRUPTED` and `--resume` continues from its last tool result.
 
@@ -212,7 +214,9 @@ A green suite is worth only as much as its ability to fail, so every agent behav
 python3 tools/agent_red_green.py
 ```
 
-Ten behaviours, ten deliberate breaks, ten red tests, each one green again when the line is restored. The recorded run is `design/evidence/agent_tests_red_green.txt`.
+Thirteen behaviours, thirteen deliberate breaks, thirteen red tests, each one green again when the line is restored. The recorded run is `design/evidence/agent_tests_red_green.txt`.
+
+The page itself is checked the same way: `python3 tools/readme_check.py` copies every command out of this README, runs it verbatim in a fresh directory with an empty `HOME`, and checks the output against what the page says that command produces. `python3 tools/readme_check.py --offline` is the half that needs no network - it checks that no command is written in a form nothing installs, that the CLI accepts every command on the page, and runs the commands whose output is local. CI runs the offline half on every push and the whole thing once a week, because a public repo whose pushes go red because a provider was slow teaches people to ignore red.
 
 CI runs the same suite on Python 3.10, 3.11, 3.12 and 3.13; the run on this tree passed on all four.
 

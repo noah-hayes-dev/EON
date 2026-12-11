@@ -109,6 +109,16 @@ class TestTransport(unittest.TestCase):
         self.assertIn("HTTP 401", text)
         self.assertIn("incorrect api key", text)
 
+    def test_a_provider_error_is_one_line_with_its_message_and_no_json(self):
+        body = io.BytesIO(b'{"error": {"message": "Incorrect API key provided: sk-x.", "type": "invalid_request_error"}, "status": 401}')
+        err = urllib.error.HTTPError("https://example.test", 401, "Unauthorized", {}, body)
+        text = m.http_error_text(err)
+        self.assertIn("HTTP 401", text)
+        self.assertIn("Incorrect API key provided: sk-x.", text)
+        self.assertNotIn("{", text)
+        self.assertNotIn("\n", text)
+        self.assertLess(len(text), 200)
+
     def test_http_error_with_an_unreadable_body_still_reports_the_status(self):
         body = io.BytesIO(b"")
         err = urllib.error.HTTPError("https://example.test", 503, "Service Unavailable", {}, body)
@@ -144,6 +154,11 @@ class TestCost(unittest.TestCase):
     def test_unpriced_model_is_unknown_not_zero(self):
         self.assertIsNone(m.estimate_cost(m.Usage(10, 10), self.prices, "not-listed"))
         self.assertIn("price unknown", m.describe_cost(m.Usage(10, 10), self.prices, "not-listed"))
+
+    def test_zero_usage_says_nothing_was_billed_rather_than_zero_dollars(self):
+        text = m.describe_cost(m.Usage(0, 0), self.prices, "priced")
+        self.assertIn("nothing was billed", text)
+        self.assertNotIn("$0.00", text)
 
     def test_describe_cost_gives_tokens_and_dollars(self):
         text = m.describe_cost(m.Usage(2000, 500), self.prices, "priced")

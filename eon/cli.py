@@ -28,6 +28,31 @@ def render_report(r):
     return f"Did:       {r['did']}\nFound:     {r['found']}\nNeeds you: {r['needs']}"
 
 
+def _nothing_due(store, only):
+    """Nothing ran. Say which goal is waiting, when it is next due, and how to run it now.
+
+    "nothing due" on its own reads as a broken tool: it is what a new goal prints one second
+    after the install, and nothing in it says the goal exists, is scheduled, or how to run it.
+    """
+    if only:
+        rows = store.db.execute("SELECT id,text,state,next_due_ts FROM goals WHERE id=?", (only,)).fetchall()
+    else:
+        rows = store.db.execute("SELECT id,text,state,next_due_ts FROM goals WHERE state='RUNNING' ORDER BY next_due_ts").fetchall()
+    if not rows:
+        return ("nothing due (no goals yet: add one with\n"
+                "  python3 -m eon goal add \"New AI agent posts on Hacker News\" --hn \"ai agents\" --every hourly)")
+    lines = ["nothing due"]
+    for r in rows:
+        if r["state"] == "RUNNING":
+            lines.append(f"  {r['id']} is next due {_ts(r['next_due_ts'])}: {r['text']}")
+        else:
+            lines.append(f"  {r['id']} is {r['state']}, so it will not run: {r['text']}")
+    running = [r for r in rows if r["state"] == "RUNNING"]
+    if running:
+        lines.append(f"run it now: python3 -m eon tick --force --goal {running[0]['id']}")
+    return "\n".join(lines)
+
+
 def _not_honoured(o):
     disc = json.loads(o["provenance_json"]).get("discarded") or []
     return "".join(f"\nnot honoured: {d['field']}={d['value']!r} ({d['reason']})" for d in disc)
@@ -138,7 +163,7 @@ def _run(args, store, fetcher):
             with store.db:
                 store.db.execute("UPDATE goals SET next_due_ts=? WHERE id=? AND state='RUNNING'", (core.now(), args.goal))
         res = pipeline.tick(store, fetcher, only=args.goal)
-        text = "\n\n".join(f"[{x['goal_id']}]\n{render_report(x)}" for x in res["reports"]) or "nothing due"
+        text = "\n\n".join(f"[{x['goal_id']}]\n{render_report(x)}" for x in res["reports"]) or _nothing_due(store, args.goal)
         if res["interrupted_recovered"]:
             text += f"\n(recovered {len(res['interrupted_recovered'])} interrupted action(s); not retried)"
         _print(args, res, text)

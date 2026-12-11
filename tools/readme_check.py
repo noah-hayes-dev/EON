@@ -3,7 +3,8 @@
 This is the check that the page is true rather than merely well written. It is not part of
 the unit suite: it needs the network, and the suite must never do that.
 
-    python3 tools/readme_check.py
+    python3 tools/readme_check.py              # every command, verbatim (needs the network)
+    python3 tools/readme_check.py --offline    # no network: parsing and the local commands
 
 What it does
   * reads README.md from this checkout
@@ -20,6 +21,8 @@ Two substitutions, both of them the page's own rules:
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import re
 import shutil
@@ -55,12 +58,79 @@ EXPECT = [
 ]
 
 
+LOCAL_ONLY = ("eon capabilities", "agent --prices", "unittest discover", "agent_red_green.py")
+NO_OUTPUT = ("cd ", "export ", "git clone", "pip install")
+
+
+def offline(readme: str) -> int:
+    """No network. Two static rules and the commands whose output needs nothing but this tree.
+
+    Static rule 1: no bare `eon` command. The page installs nothing, so `eon anchor` as typed
+    is "command not found", and that is exactly the fault this file exists to catch.
+    Static rule 2: the CLI's own parser accepts every `python3 -m eon ...` line. That catches
+    a flag that does not exist or a subcommand that moved, without running anything.
+    """
+    import shlex
+    sys.path.insert(0, ROOT)
+    from eon.cli import build_parser
+    parser = build_parser()
+    problems, commands = [], []
+    for block in sh_blocks(readme):
+        for line in block.splitlines():
+            if line.strip() and not line.strip().startswith("#"):
+                commands.append(line)
+    for command in commands:
+        bare = command.split("  #")[0].strip()
+        if bare == "eon" or bare.startswith("eon "):
+            problems.append((command, "a bare `eon` command: nothing installs that on the PATH", ""))
+        elif bare.startswith("python3 -m eon"):
+            for part in bare.split("&&"):          # a shell runs both halves; check both
+                part = part.strip()
+                if not part.startswith("python3 -m eon"):
+                    continue
+                tokens = shlex.split(part)[3:]
+                try:
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        parser.parse_args(tokens)
+                except SystemExit:
+                    problems.append((command, "the CLI does not accept these arguments", ""))
+    work = tempfile.mkdtemp(prefix="eon-readme-offline-")
+    home = os.path.join(work, "home")
+    os.makedirs(home)
+    try:
+        for command in commands:
+            bare = command.split("  #")[0].strip()
+            if not any(fragment in bare for fragment in LOCAL_ONLY):
+                continue
+            want = None
+            for fragment, pattern in EXPECT:
+                if fragment in bare:
+                    want = pattern
+                    break
+            run = subprocess.run(["/bin/bash", "-c", bare], cwd=ROOT,
+                                 env={"PATH": os.environ["PATH"], "HOME": home},
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=300)
+            if want and not re.search(want, run.stdout):
+                problems.append((command, want, run.stdout.strip()[:400]))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    print(f"offline: {len(commands)} commands on the page, "
+          f"{sum(1 for c in commands if any(f in c for f in LOCAL_ONLY))} run here")
+    for command, want, got in problems:
+        print(f"\nPROBLEM  {command}\n  expected /{want}/\n  got      {got}")
+    print("\nthe page's commands parse and the local ones produce what it says" if not problems
+          else f"\n{len(problems)} problem(s)")
+    return 0 if not problems else 1
+
+
 def sh_blocks(text: str):
     return re.findall(r"```sh\n(.*?)```", text, re.S)
 
 
 def main() -> int:
     readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    if "--offline" in sys.argv:
+        return offline(readme)
     blocks = sh_blocks(readme)
     if not blocks:
         print("no ```sh blocks found in README.md")

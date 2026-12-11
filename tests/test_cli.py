@@ -50,5 +50,23 @@ class TestCli(StateCase):
         self.assertIn("1 new", out)
 
 
+    def test_nothing_due_names_the_goal_and_the_way_to_run_it(self):
+        _, out, _ = self.run_cli("--json", "goal", "add", "AI news", "--hn", "ai")
+        gid = json.loads(out)["goal_id"]
+        self.run_cli("tick", fetcher=FakeFetcher(hn_payload(("1", "A"))))
+        code, out, _ = self.run_cli("tick")
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("nothing due"), out)
+        self.assertIn(gid, out)
+        self.assertIn("is next due", out)
+        self.assertIn(f"python3 -m eon tick --force --goal {gid}", out)
+
+    def test_nothing_due_with_no_goals_says_how_to_add_one(self):
+        code, out, _ = self.run_cli("tick")
+        self.assertEqual(code, 0)
+        self.assertIn("nothing due", out)
+        self.assertIn("goal add", out)
+
+
 if __name__ == "__main__":
     unittest.main()

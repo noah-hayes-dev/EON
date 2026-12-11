@@ -4,7 +4,7 @@ Python 3.10.12. Each behaviour is broken on purpose in a copy of the tree; the n
 test has to fail, and the same test passes before the break (the baseline check).
 
 EON agent: red-then-green evidence
-10 behaviours, one deliberate break each, in a copy of this tree.
+13 behaviours, one deliberate break each, in a copy of this tree.
 A green baseline first: the tests pass before anything is broken.
 
 RED -> GREEN  a run that stops without a report is labelled, not passed off as done
@@ -43,6 +43,18 @@ RED -> GREEN  the price table says where its numbers came from
               eon/agent/prices.json: broke one line
               tests.test_agent_model.TestCost.test_the_shipped_price_table_says_where_it_came_from_and_when
               FAIL: test_the_shipped_price_table_says_where_it_came_from_and_when (tests.test_agent_model.TestCost)
+RED -> GREEN  a tick that runs nothing names the goal that is waiting and how to run it now
+              eon/cli.py: broke one line
+              tests.test_cli.TestCli.test_nothing_due_names_the_goal_and_the_way_to_run_it
+              FAIL: test_nothing_due_names_the_goal_and_the_way_to_run_it (tests.test_cli.TestCli)
+RED -> GREEN  a provider error is one line, not the provider's JSON body
+              eon/agent/model.py: broke one line
+              tests.test_agent_model.TestTransport.test_a_provider_error_is_one_line_with_its_message_and_no_json
+              FAIL: test_a_provider_error_is_one_line_with_its_message_and_no_json (tests.test_agent_model.TestTransport)
+RED -> GREEN  zero tokens say nothing was billed, not $0.00
+              eon/agent/model.py: broke one line
+              tests.test_agent_model.TestCost.test_zero_usage_says_nothing_was_billed_rather_than_zero_dollars
+              FAIL: test_zero_usage_says_nothing_was_billed_rather_than_zero_dollars (tests.test_agent_model.TestCost)
 RED -> GREEN  the browser demo bundle matches the sources it was built from
               docs/eon_bundle.json: broke one line
               tests.test_capabilities.TestPublishedRoot.test_the_browser_bundle_matches_the_sources

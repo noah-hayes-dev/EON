@@ -139,8 +139,8 @@ def run(store, model, goal: str, max_steps: int = MAX_STEPS, fetcher=None, run_i
         record["status"] = "FAILED"
         record["error"] = str(e)
         record["report"] = {"did": f"Ran {record['steps']} step(s) before the model route failed.",
-                            "found": str(e),
-                            "needs": f"Fix the route, then: python3 -m eon agent --resume {record['run_id']}"}
+                            "found": "The model route refused the call, so nothing was checked and nothing changed.",
+                            "needs": f"Fix the route (key, model name, base URL), then: python3 -m eon agent --resume {record['run_id']}"}
         store.audit("eon-agent", "run.failed", {"run": record["run_id"], "error": str(e)})
         record["updated_ts"] = core.now()
         save_run(store.state_dir, record)
