@@ -3,9 +3,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '0 6 * * 1'          # Mondays, 06:00 UTC: the checks that need the network
   workflow_dispatch:
 jobs:
   test:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -18,3 +21,42 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run tests (no network needed)
         run: python -m unittest discover -s tests -t . -v
+
+  readme-offline:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Every command on the page parses, and the local ones do what the page says
+        run: python tools/readme_check.py --offline
+
+  old-python:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - name: An old Python gets one useful line, not an import error
+        run: |
+          set +e
+          out=$(python -m eon status 2>&1)
+          code=$?
+          echo "$out"
+          if [ "$code" -eq 0 ]; then echo "expected a non-zero exit on 3.9"; exit 1; fi
+          echo "$out" | grep -q "needs Python 3.10 or newer" || { echo "the guard did not fire"; exit 1; }
+
+  readme-network:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Every command on the page, run verbatim (needs the network)
+        run: python tools/readme_check.py
