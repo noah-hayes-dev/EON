@@ -29,7 +29,8 @@ That is the whole claim: a small thing that runs, and evidence you can re-run.
 
 ## Install
 
-Three commands. Python 3.10 or newer, no packages, **no key, no account**:
+Three commands. Python 3.10 or newer, no packages, **no key, no account**. On an older Python the first command stops
+with one line that says which version it found and how to get a newer one, instead of an import error.
 
 ```sh
 git clone --depth 1 https://github.com/noah-hayes-dev/EON
@@ -144,7 +145,7 @@ python3 tools/agent_red_green.py
 
 Ten behaviours, ten deliberate breaks, ten red tests, each one green again when the line is restored. The recorded run is `design/evidence/agent_tests_red_green.txt`.
 
-CI runs the same suite on Python 3.10, 3.11, 3.12 and 3.13 (`.github/workflows/ci.yml`).
+CI runs the same suite on Python 3.10, 3.11, 3.12 and 3.13; the run on this tree passed on all four.
 
 ## Where the code is
 
