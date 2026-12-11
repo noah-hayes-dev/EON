@@ -20,7 +20,7 @@ You give EON a goal and a public source. It checks the source on a schedule, rem
 
 ## Five minutes
 
-1. **[Open the live demo](https://noah-hayes-dev.github.io/eon-ledger/)** and run a check against Hacker News in the page. No install, no account, no key.
+1. **[Open the live demo](https://noah-hayes-dev.github.io/eon-ledger/)** and run a check against Hacker News in the page. No install, no account, no key. The page loads about 10 MB of Python the first time (about half a minute) and Start turns itself on when that finishes; state is kept in the browser and it runs only while the tab is open.
 2. Install and run the ledger on your own machine: three commands, below. No key.
 3. Give the agent a goal in one sentence: [bring your own key](#bring-your-own-key).
 4. `python3 -m unittest discover -s tests -t .` runs **191 tests in about 8 seconds**. No network, no key.
@@ -38,10 +38,19 @@ cd EON
 python3 -m eon goal add "New AI agent posts on Hacker News" --hn "ai agents" --every hourly && python3 -m eon tick
 ```
 
-That adds a goal and runs one real check against Hacker News. Run the check again and it tells you what changed:
+That adds a goal and runs one real check against Hacker News. The report it writes looks like this:
+
+```
+[goal_ad7218cf759c]
+Did:       Checked hn 'ai agents': read 20 items.
+Found:     First look. 20 items recorded as the starting point. Latest: Where AI Agents Break on Active Directory: Artex, OpenCode and Kinetics; I Hired an AI Agent to Write My Stories. It Didn't Go Well; Ask HN: Has anyone here ever configured MCP or agents for Microsoft Copilot?
+Needs you: Nothing.
+```
+
+**`python3 -m eon tick` only runs goals that are due**, and a new goal is due one interval from now, so a second tick straight away prints `nothing due` rather than a report. To check now, force it:
 
 ```sh
-python3 -m eon tick
+python3 -m eon tick --force --goal GOAL_ID
 ```
 
 ```
@@ -51,24 +60,59 @@ Found:     Nothing new since the last check.
 Needs you: Nothing.
 ```
 
+`GOAL_ID` is the id printed when the goal is added (`goal_ad7218cf759c` above) and by `python3 -m eon goal list`.
+
+The other two source kinds, which the three commands do not show:
+
+```sh
+python3 -m eon goal add "Edits to the AI agent page on Wikipedia" --wikipedia "AI agent" --every daily
+python3 -m eon goal add "Hacker News front page" --feed "https://hnrss.org/frontpage" --every hourly
+python3 -m eon tick
+```
+
+```
+[goal_f5ce4c047c63]
+Did:       Checked wikipedia 'AI agent': read 10 items.
+Found:     First look. 10 items recorded as the starting point. Latest: 2026-12-10T18:17:22Z العالم العامل: Condense distinction between agentic and tool-like AI; 2026-12-07T22:28:46Z MrOllie: Reverted 1 edit by [[Special:Contributions/~2026-64084-52|~2026-64084-52]] ([[User talk:~2026-64084-52|talk]]): Unreliable source
+Needs you: Nothing.
+
+[goal_5cc2bbb85b13]
+Did:       Checked feed 'https://hnrss.org/frontpage': read 20 items.
+Found:     First look. 20 items recorded as the starting point. Latest: Anthropic CEO Dario Amodei wants to destroy open LLMs through the TRACE Act; Whoops We All Relied on Microsoft and Got Burned Again; Don McLean, Singer-Songwriter of "American Pie" and "Vincent," Dies at 81
+Needs you: Nothing.
+```
+
 From there:
 
-- `python3 -m eon goal list` shows your goals.
+- `python3 -m eon goal list` shows your goals, with each id.
 - `python3 -m eon report GOAL_ID` prints the last report again.
 - `python3 -m eon status` and `python3 -m eon evidence list` show what it did and the raw responses it kept.
 - `python3 -m eon resume GOAL_ID` checks that the goal's folder still agrees with the ledger.
 - `python3 -m eon capabilities` prints what the ledger can do, with the test behind each line.
 
-Add `--json` before a command for machine-readable output. State lives in `~/.local/share/eon`, or `$EON_HOME`, or `--state DIR`. Put `python3 -m eon tick` in cron or a timer when you want it to keep checking on its own.
+Every command on this page is written as `python3 -m eon ...`, which needs nothing installed. The package also defines an `eon` command if you would rather have one: `pip install .` puts it on your PATH, after which `eon tick` and `python3 -m eon tick` are the same thing. No step on this page depends on that.
+
+Add `--json` before a command for machine-readable output. State lives in `~/.local/share/eon`, or `$EON_HOME`, or `--state DIR`, and each goal's folder is inside that directory. Put `python3 -m eon tick` in cron or a timer when you want it to keep checking on its own.
 
 ## Bring your own key
 
 The agent half needs a model. **Bring your own key**: EON does not ship one, does not borrow one, and does not have a hosted service that would pay for one. Any OpenAI-compatible endpoint works — a provider's API, a free tier, or a model running on your own machine.
 
 ```sh
-export EON_MODEL_API_KEY=...       # your key
+export EON_MODEL_API_KEY=...       # paste your key here
 export EON_MODEL=gpt-6.2-sol       # or pass --model; `python3 -m eon agent --prices` lists the models this repo has prices for
 python3 -m eon agent "Check Hacker News for new posts about AI agents every hour and tell me what changed"
+```
+
+`...` is a placeholder, not a key: typed with it left in place, that third command fails at the first call, in the way described under [a key that is wrong or expired](#a-key-that-is-wrong-or-expired) below. If you would rather not paste a key at all, the same command without the two exports stops before sending anything:
+
+```
+This half needs a model key: bring your own key.
+  export EON_MODEL_API_KEY=...        your key, from whichever provider you use
+  export EON_MODEL=gpt-6.2-sol        or pass --model; `python3 -m eon agent --prices` lists the models this repo has prices for
+Nothing was sent anywhere. The ledger half needs no key:
+  python3 -m eon goal add "New AI agent posts on Hacker News" --hn "ai agents" --every hourly
+  python3 -m eon tick
 ```
 
 A run looks like this. It is the real output of the code in this repo, with the model route replaced by a local stub so the transcript can be checked without a key (the stub is in `design/evidence/agent_stub_run.txt`; the goal, the ledger write, the live Hacker News check and the report are all real):
@@ -82,16 +126,41 @@ cost:      2340 in, 276 out; $0.0074 at the prices in eon/agent/prices.json
 resume:    python3 -m eon agent --resume run_c9608bd32e3f
 ```
 
-Without a key it says so and stops before sending anything:
+The same command against a free route. Groq's free tier, at the address and model name their own docs give (`https://api.groq.com/openai/v1`, `llama-3.3-70b-versatile`), is one flag longer:
+
+```sh
+export EON_MODEL_API_KEY=...        # the free key from your provider
+python3 -m eon agent --model llama-3.3-70b-versatile --base-url https://api.groq.com/openai/v1 "Check Hacker News for new posts about AI agents every hour and tell me what changed"
+```
+
+`--base-url` is the only thing that changes: EON posts to `<base-url>/chat/completions`, which is the shape every OpenAI-compatible provider speaks. Your model will not be in `eon/agent/prices.json`, so with a working key the run ends with this line instead of a dollar figure:
 
 ```
-This half needs a model key: bring your own key.
-  export EON_MODEL_API_KEY=...        your key, from whichever provider you use
-  export EON_MODEL=gpt-6.2-sol        or pass --model; `python3 -m eon agent --prices` lists the models this repo has prices for
-Nothing was sent anywhere. The ledger half needs no key:
-  python3 -m eon goal add "New AI agent posts on Hacker News" --hn "ai agents" --every hourly
-  python3 -m eon tick
+cost:      1920 in, 213 out; price unknown for llama-3.3-70b-versatile (add it to eon/agent/prices.json)
 ```
+
+That is not an error. The run happened, and EON is telling you it does not know what your provider charges rather than inventing a number. Put that provider's two prices in `eon/agent/prices.json` and the next run prints dollars.
+
+### A key that is wrong or expired
+
+A key that is wrong or expired gets further than that: the first model call is made, the provider refuses it, and the run stops as `FAILED`. The provider's own error body is printed in full, twice — once inside `Found:` and once under `error:` — so expect a wall of JSON rather than a sentence:
+
+```
+[run_7f02f64315a0]  FAILED  model gpt-6.2-sol  steps 0/8
+Did:       Ran 0 step(s) before the model route failed.
+Found:     the model route answered HTTP 401: {
+  "error": {
+    "message": "Incorrect API key provided: sk-inval************test. You can find your API key at https://platform.openai.com/account/api-keys.",
+    ...
+  },
+  "status": 401
+}
+Needs you: Fix the route, then: python3 -m eon agent --resume run_7f02f64315a0
+cost:      0 in, 0 out; $0.00 at the prices in eon/agent/prices.json
+error:     the model route answered HTTP 401: ...
+```
+
+Read the status code and the message: 401 is the key, 404 is usually the model name. Nothing reached the ledger, nothing was charged, and `--resume` picks the run up once the route works.
 
 What the loop does, in order: it sends your goal and seven tool descriptions to the model; runs whatever tools the model asks for; sends the results back; repeats until the model calls `report` (or it hits the step cap of 8 model calls). The tools are `add_goal`, `tick`, `last_report`, `list_goals`, `remember`, `recall` and `report`. That is the agent's whole reach: the ledger, plus one memory file in the state directory. No shell, no files outside the state directory, no network beyond the ledger's own sources. Every model call and every tool call goes into the ledger's hash-chained audit log, so a report can be checked against what the tools actually returned. The conversation is saved after every step; a run cut off mid-way is marked `INTERRUPTED` and `--resume` continues from its last tool result.
 
@@ -123,9 +192,9 @@ What the loop does, in order: it sends your goal and seven tool descriptions to 
 - Writes a prediction before each check, then records what actually happened and compares the two.
 - Reports in three lines: **Did**, **Found**, **Needs you**.
 - Records a failed check as failed, leaves its stored list untouched, and says so in "Needs you".
-- Keeps the raw response behind every check, compressed, with its URL, time, size and SHA-256, so a past report can be re-checked later (`eon evidence`).
-- Keeps a hash-chained audit log, and `eon anchor` writes a record you can keep off the machine, so a rebuilt log or a replaced database gets caught.
-- Gives each goal its own folder: `STATE.json` is the resume point, `GOAL.md` and `LOG.md` are readable mirrors, and `eon resume` refuses when the folder and the ledger disagree.
+- Keeps the raw response behind every check, compressed, with its URL, time, size and SHA-256, so a past report can be re-checked later (`python3 -m eon evidence list`).
+- Keeps a hash-chained audit log, and `python3 -m eon anchor` writes a record you can keep off the machine, so a rebuilt log or a replaced database gets caught.
+- Gives each goal its own folder: `STATE.json` is the resume point, `GOAL.md` and `LOG.md` are readable mirrors, and `python3 -m eon resume` refuses when the folder and the ledger disagree.
 - Says why a goal stopped: `USER_CANCELLED`, `BLOCKED_INVALID_STATE`, `FOLDER_LEDGER_MISMATCH`, or `SOURCE_FAILING` after three failed checks in a row.
 - Refuses a time of day it cannot honour, with a question, instead of accepting the instruction and ignoring that part of it.
 
@@ -157,7 +226,7 @@ CI runs the same suite on Python 3.10, 3.11, 3.12 and 3.13; the run on this tree
 
 - **No chat channels.** You talk to the agent from a terminal, not Telegram or WhatsApp.
 - **No shell tool, no approval queue, no self-improvement.** The tools listed above are the whole reach.
-- **No background loop of its own.** Something else has to call `eon tick`; a run is one goal, once.
+- **No background loop of its own.** Something else has to call `python3 -m eon tick`; a run is one goal, once.
 - **The browser demo is the ledger only**, and narrow: Hacker News and Wikipedia.
 - **No trained model is connected.** The EON model (Arabic and English requests turned into structured goals) is not in this repo; the ledger's interpretation contract is tested with hand-written mock outputs only.
 - **The loop is tested with a scripted model.** That proves the loop, not the judgement of a real model, and no run against a live provider is recorded here.
